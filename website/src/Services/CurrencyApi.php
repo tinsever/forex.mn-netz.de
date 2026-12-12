@@ -175,7 +175,6 @@ class CurrencyApi
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlError = curl_error($ch);
         $curlErrno = curl_errno($ch);
-        curl_close($ch);
 
         // Validate response
         $this->validateResponse($response, $httpCode, $curlError, $curlErrno, $url);

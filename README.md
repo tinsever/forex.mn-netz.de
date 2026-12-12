@@ -233,13 +233,18 @@ return [
 
 ## Requirements
 
-- PHP 7.4 or higher
+- PHP 8.0 or higher
 - cURL extension enabled
 - Web server (Apache, nginx, or PHP built-in server)
 
 ## Installation
 
-1. Upload the contents of this repository to your web server
+To preview the website locally, run `php -S 127.0.0.1:8787 -t website/public` from the project root.
+Open [the exchange rates](http://127.0.0.1:8787/) or [the directory](http://127.0.0.1:8787/?page=currencies).
+The website requests currency data from `https://xc.mn-netz.de/` directly in the browser.
+No local database, bundler or separate API deployment is needed for the website.
+
+1. Upload the website directory to your web server
 2. Ensure `website/public/` is your document root
 3. Edit `website/config/app.php` to adjust settings
 
@@ -250,12 +255,13 @@ Edit `website/config/app.php`:
 ```php
 return [
     'api' => [
-        'base_url' => 'https://your-api-endpoint.com/api',
+        'base_url' => getenv('API_BASE') ?: 'https://xc.mn-netz.de/',
         'timeout' => 15,
     ],
     'defaults' => [
-        'base_currency' => 'EUR',
+        'base_currency' => 'VYR',
         'target_currency' => 'USD',
+        'rates_base' => 'IRE',
     ],
     'ui' => [
         'site_name' => 'Your Site Name',
@@ -280,6 +286,4 @@ MIT License - See [LICENSE](LICENSE) file for details.
 ## Credits
 
 - Exchange rates by [Frankfurter API](https://www.frankfurter.app/)
-- Charts powered by [LightweightCharts](https://tradingview.github.io/lightweight-charts/)
-- Styling with [Tailwind CSS](https://tailwindcss.com/)
-- Fonts: DM Serif Display, Source Sans 3
+- [IBM Plex Sans](website/public/fonts/IBM-Plex-LICENSE.txt) is served locally.

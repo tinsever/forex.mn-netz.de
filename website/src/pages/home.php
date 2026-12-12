@@ -1,148 +1,78 @@
-<?php
-/**
- * Home Page - Currency History and Rates
- * Uses centralized JavaScript from /js/app.js
- */
-?>
-
-<div class="max-w-default mx-auto px-4 md:px-0">
-
-    <!-- Currency History Section -->
-    <section class="mb-12">
-        <h1 class="font-heading text-3xl text-text mb-6">Währungshistorie</h1>
-
-        <div class="bg-white border border-border rounded-lg p-6 shadow-card">
-            <!-- Currency Pair Selection -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <div>
-                    <label for="fromCurrency" class="block text-sm font-medium text-muted mb-2">Von Währung</label>
-                    <select id="fromCurrency" 
-                            class="w-full border border-border rounded px-4 py-3 bg-white text-text cursor-pointer focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary select-styled">
-                        <option value="">Währung wählen...</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="toCurrency" class="block text-sm font-medium text-muted mb-2">Zu Währung</label>
-                    <select id="toCurrency" 
-                            class="w-full border border-border rounded px-4 py-3 bg-white text-text cursor-pointer focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary select-styled">
-                        <option value="">Währung wählen...</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Analysis Info Panel -->
-            <div id="analysis-info" class="mb-4 hidden p-4 bg-background-alt border border-border rounded">
-                <div class="flex justify-between items-center flex-wrap gap-y-2">
-                    <div class="text-sm">
-                        <span class="font-medium text-muted">Zeitraum: </span>
-                        <span id="date-range" class="text-text">Wird geladen...</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm">
-                        <span class="font-medium text-muted">Veränderung: </span>
-                        <div class="flex items-center gap-1">
-                            <span id="trend-arrow"></span>
-                            <span id="change-value">Wird berechnet...</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Chart Container -->
-            <div class="relative w-full h-[400px] border border-border rounded bg-white mb-4">
-                <div id="candlestickChartContainer" class="w-full h-full"></div>
-                <div id="chart-loading" class="absolute inset-0 flex items-center justify-center bg-white/90 hidden">
-                    <div class="flex items-center gap-3">
-                        <div class="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                        <span class="text-muted">Lade Chartdaten...</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Time Range Buttons -->
-            <div class="flex flex-wrap gap-2">
-                <button onclick="resetZoom()" 
-                        class="px-4 py-2 text-sm border border-border rounded hover:border-primary hover:text-primary transition-colors">
-                    Zoom zurücksetzen
-                </button>
-                <div class="w-px bg-border mx-2"></div>
-                <button onclick="updateChartWithRange('1W')" 
-                        class="px-4 py-2 text-sm border border-border rounded hover:border-primary hover:text-primary transition-colors">
-                    1W
-                </button>
-                <button onclick="updateChartWithRange('1M')" 
-                        class="px-4 py-2 text-sm border border-border rounded hover:border-primary hover:text-primary transition-colors">
-                    1M
-                </button>
-                <button onclick="updateChartWithRange('3M')" 
-                        class="px-4 py-2 text-sm border border-border rounded hover:border-primary hover:text-primary transition-colors">
-                    3M
-                </button>
-                <button onclick="updateChartWithRange('1Y')" 
-                        class="px-4 py-2 text-sm border border-border rounded hover:border-primary hover:text-primary transition-colors">
-                    1J
-                </button>
-                <button onclick="updateChartWithRange('ALL')" 
-                        class="px-4 py-2 text-sm border border-border rounded hover:border-primary hover:text-primary transition-colors">
-                    Alles
-                </button>
-                <div class="w-px bg-border mx-2"></div>
-                <input type="date" 
-                       id="customStartDate" 
-                       class="px-3 py-2 text-sm border border-border rounded focus:border-primary focus:outline-none">
-                <input type="date" 
-                       id="customEndDate" 
-                       max="<?= date('Y-m-d') ?>" 
-                       class="px-3 py-2 text-sm border border-border rounded focus:border-primary focus:outline-none">
-                <button onclick="updateChartWithCustomRange()" 
-                        class="px-4 py-2 text-sm bg-primary text-white rounded hover:bg-primary-dark transition-colors">
-                    Anwenden
-                </button>
+<div class="overview" id="rechner">
+    <section class="history" aria-label="Kursverlauf">
+        <div class="history-head">
+            <h2 id="pair">Kursverlauf</h2>
+            <div class="ranges" role="group" aria-label="Zeitraum">
+                <button data-range="1W">1W</button>
+                <button data-range="1M">1M</button>
+                <button data-range="3M">3M</button>
+                <button data-range="1Y">1J</button>
+                <button data-range="ALL">Max.</button>
+                <button id="calendarButton" title="Zeitraum wählen" aria-label="Zeitraum wählen"><svg><use href="#calendar"/></svg></button>
             </div>
         </div>
-    </section>
-
-    <!-- Current Rates Section -->
-    <section>
-        <h2 class="font-heading text-2xl text-text mb-6">Aktuelle Kurse</h2>
-
-        <div class="bg-white border border-border rounded-lg p-6 shadow-card">
-            <!-- Base Currency Selection -->
-            <div class="mb-6">
-                <label for="baseCurrency" class="block text-sm font-medium text-muted mb-2">Basiswährung</label>
-                <select id="baseCurrency"
-                        class="w-64 border border-border rounded px-4 py-3 bg-white text-text cursor-pointer focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary select-styled">
-                    <option value="">Lade...</option>
-                </select>
-            </div>
-
-            <!-- Rates Table -->
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead>
-                        <tr class="bg-background-alt border-b border-border">
-                            <th class="text-left p-3 text-sm font-semibold text-muted">Paar</th>
-                            <th class="text-right p-3 text-sm font-semibold text-muted">Kurs</th>
-                            <th class="text-center p-3 text-sm font-semibold text-muted w-24">7 Tage</th>
-                            <th class="text-right p-3 text-sm font-semibold text-muted">Änderung</th>
-                            <th class="text-right p-3 text-sm font-semibold text-muted">Zeit</th>
-                        </tr>
-                    </thead>
-                    <tbody id="ratesTableBody">
-                        <tr>
-                            <td colspan="5" class="text-center p-8 text-muted">
-                                <div class="flex items-center justify-center gap-3">
-                                    <div class="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                                    <span>Lade Kurse...</span>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <div class="quote"><strong id="rate">—</strong><span id="delta"></span><span id="period"></span></div>
+        <div id="chart" tabindex="0" aria-label="Kursverlauf. Mit Pfeiltasten Werte erkunden, mit der Maus einen Zeitraum aufziehen.">
+            <svg id="plot" aria-hidden="true"></svg>
+            <span id="chartStatus" role="status">Kursdaten werden geladen …</span>
+            <div id="tooltip" role="status" hidden></div>
+        </div>
+        <div class="chart-foot">
+            <span id="dates"></span>
+            <button id="reset" hidden>Zoom zurücksetzen</button>
+            <button id="csv" disabled><svg><use href="#download"/></svg>CSV</button>
         </div>
     </section>
-
+    <section class="converter" aria-labelledby="calcTitle">
+        <h2 id="calcTitle">Währungsrechner</h2>
+        <label for="amount">Betrag</label>
+        <div class="money">
+            <input id="amount" inputmode="decimal" value="1" autocomplete="off" maxlength="24">
+            <div class="picker"><span aria-hidden="true" id="fromCode"></span>
+                <select id="from" aria-label="Ausgangswährung" disabled></select>
+            </div>
+        </div>
+        <div class="between">
+            <span id="fromName"></span>
+            <button id="swapButton" title="Währungen tauschen" aria-label="Währungen tauschen" disabled><svg><use href="#swap"/></svg></button>
+        </div>
+        <label for="to">Gegenwert</label>
+        <div class="money">
+            <output id="result" for="amount from to" aria-label="Ergebnis">—</output>
+            <div class="picker"><span aria-hidden="true" id="toCode"></span>
+                <select id="to" aria-label="Zielwährung" disabled></select>
+            </div>
+        </div>
+        <span id="toName"></span>
+        <div id="formula" role="status"></div>
+    </section>
 </div>
-
-<!-- Lightweight Charts Library -->
-<script src="https://unpkg.com/lightweight-charts@5.0.7/dist/lightweight-charts.standalone.production.js"></script>
+<section aria-labelledby="tableTitle">
+    <div class="table-head">
+        <h2 id="tableTitle">Kursübersicht</h2>
+        <label class="basis">Basiswährung <select id="base" disabled></select></label>
+        <div class="search"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="Währung suchen" aria-label="Währung oder Land suchen"></div>
+    </div>
+    <table class="rates">
+        <thead><tr>
+            <th>Währung</th><th class="country">Land</th>
+            <th class="number" id="unit">Kurs</th>
+            <th class="trend">Verlauf (7 T.)</th>
+            <th class="number">Änderung <span>7 T.</span></th><th aria-label="Im Rechner öffnen"></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+    </table>
+    <div id="tableStatus" role="status"></div>
+    <p class="note">Quelle <a href="https://xc.mn-netz.de/?action=list">xc.mn-netz.de</a> · Der Kurs entspricht dem Gegenwert einer Einheit der Basiswährung.</p>
+</section>
+<dialog id="calendarDialog" aria-labelledby="rangeTitle">
+    <form id="dateForm">
+        <h2 id="rangeTitle">Zeitraum wählen</h2>
+        <label>Von <input id="start" type="date" required></label>
+        <label>Bis <input id="end" type="date" required></label>
+        <div class="actions">
+            <button type="button" id="cancel">Abbrechen</button>
+            <button class="primary">Anwenden</button>
+        </div>
+    </form>
+</dialog>

@@ -6,7 +6,7 @@
 return [
     // API Configuration
     'api' => [
-        'base_url' => getenv('API_BASE') ?: 'https://xc.mn-netz.de/api',
+        'base_url' => getenv('API_BASE') ?: 'https://xc.mn-netz.de/',
         'timeout' => 15,
         'user_agent' => 'mnFOREX/1.0',
     ],
@@ -15,14 +15,12 @@ return [
     'defaults' => [
         'base_currency' => 'VYR',
         'target_currency' => 'USD',
-        'chart_from' => 'VYR',
-        'chart_to' => 'USD',
         'rates_base' => 'IRE',
     ],
 
     // UI Settings
     'ui' => [
-        'site_name' => 'mnFOREX',
+        'site_name' => 'Institut für Währungsstatistik',
         'date_format' => 'd.m.Y',
         'number_decimals' => 4,
         'chart_default_range' => '1Y',
