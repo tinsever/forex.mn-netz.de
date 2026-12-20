@@ -17,6 +17,7 @@ $title = $titles[$page] ?? 'Währungsindex';
     <?php endif; ?>
 </head>
 <body>
+<script src="js/nationen.js?v=1" data-service="forex"></script>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 <header>
     <div class="wrap masthead">
